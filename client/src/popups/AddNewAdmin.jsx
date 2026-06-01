@@ -1,10 +1,106 @@
-import React from "react";
+import React, { useState } from "react";
 import placeHolder from "../assets/placeholder.jpg";
 import closeIcon from "../assets/close-square.png";
 import keyIcon from "../assets/key.png";
+import { useDispatch, useSelector } from 'react-redux'
+import { addNewAdmin } from "../store/slices/userSlice"
+import { toggleAddNewAdminPopup } from "../store/slices/popUpSlice"
 
 const AddNewAdmin = () => {
-  return <></>;
+  const dispatch = useDispatch();
+  const { loading } = useSelector((state => state.user))
+
+  const [name, setName] = useState("")
+  const [password, setPassword] = useState("")
+  const [email, setEmail] = useState("")
+  const [avatar, setAvatar] = useState(null)
+  const [avatarPreview, setAvatarPreview] = useState(null)
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setAvatarPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+      setAvatar(file)
+    }
+  }
+
+  const handleAddNewAdmin = (e) => {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("email", email);
+    formData.append("password", password);
+    formData.append("avatar", avatar);
+    dispatch(addNewAdmin(formData))
+  }
+
+  return <>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-black bg-opacity-50">
+
+      <div className="w-full bg-white rounded-lg shadow-lg md:w-1/3">
+
+        <div className="p-6">
+
+          <header className="flex items-center justify-between pb-5 border-b border-black mb-7">
+
+            <div className="flex items-center gap-3">
+
+              <img src={keyIcon} alt="key-icon" className="p-5 bg-gray-500 rounded-lg" />
+
+              <h3 className="text-xl font-bold">
+                Add New Admin
+              </h3>
+
+            </div>
+
+            <img
+              src={closeIcon}
+              alt="close-icon"
+              onClick={() => dispatch(toggleAddNewAdminPopup())}
+              className="cursor-pointer"
+            />
+
+          </header>
+
+          <form onSubmit={handleAddNewAdmin}>
+            {/* for avatar selection */}
+            <div className="flex flex-col items-center mb-6">
+              <label className="cursor-pointer">
+                <img src={avatarPreview ? avatarPreview : placeHolder}
+                  alt="avatar" className="object-cover w-24 h-24 rounded-full" />
+                <input type="file" className="hidden" accept="image/*" id="avatarInput" onChange={handleImageChange} />
+              </label>
+            </div>
+
+            <div className="mb-4">
+              <label className="block font-medium text-gray-900">Name:</label>
+              <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Admin's Name" className="w-full px-4 py-2 border border-gray-300 rounded-md " />
+            </div>
+
+            <div className="mb-4">
+              <label className="block font-medium text-gray-900">Email:</label>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Admin's Email" className="w-full px-4 py-2 border border-gray-300 rounded-md " />
+            </div>
+
+            <div className="mb-4">
+              <label className="block font-medium text-gray-900">Password:</label>
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Admin's Password" className="w-full px-4 py-2 border border-gray-300 rounded-md " />
+            </div>
+            <div className="flex justify-end mt-6 space-x-4">
+              <button type="button" onClick={() => dispatch(toggleAddNewAdminPopup())} className="px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300">Close</button>
+              <button type="submit" disabled={loading} className="px-4 py-2 text-white bg-black rounded-md hover:bg-gray-800">Add</button>
+            </div>
+          </form>
+
+        </div>
+
+      </div>
+
+    </div></>;
 };
 
 export default AddNewAdmin;
